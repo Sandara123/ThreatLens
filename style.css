@@ -1,0 +1,952 @@
+/* ─────────────────────────────────────────────────────────────────
+   ThreatLens — Email Threat Analysis Platform
+   Stylesheet (Separated from HTML)
+   ───────────────────────────────────────────────────────────────── */
+
+/* ── Variables ─────────────────────────────────────────────── */
+:root {
+  --bg:        #060910;
+  --bg2:       #0c1018;
+  --bg3:       #111720;
+  --border:    #1e2a3a;
+  --border2:   #2a3a50;
+  --text:      #cdd9e5;
+  --text2:     #7a8fa6;
+  --text3:     #3d5166;
+  --accent:    #00c8ff;
+  --accent2:   #0076ff;
+  --red:       #ff3b5c;
+  --orange:    #ff7730;
+  --yellow:    #ffc840;
+  --green:     #00e676;
+  --red-bg:    rgba(255,59,92,0.08);
+  --orange-bg: rgba(255,119,48,0.08);
+  --yellow-bg: rgba(255,200,64,0.08);
+  --green-bg:  rgba(0,230,118,0.08);
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*,*::before,*::after{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+html{
+  scroll-behavior:smooth;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Exo 2',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::-webkit-scrollbar{
+  width:5px;
+}
+::-webkit-scrollbar-track{
+  background:var(--bg2);
+}
+::-webkit-scrollbar-thumb{
+  background:var(--border2);
+  border-radius:3px;
+}
+textarea,input,select{
+  font-family:inherit;
+}
+button{
+  cursor:pointer;
+  font-family:inherit;
+}
+
+/* ── Grid BG ───────────────────────────────────────────────── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:40px 40px;
+  opacity:0.25;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── Header ────────────────────────────────────────────────── */
+.header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(6,9,16,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+}
+.header-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:58px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo-hex{
+  width:36px;
+  height:36px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Share Tech Mono',monospace;
+  font-size:14px;
+  color:#000;
+  font-weight:700;
+}
+.logo-text{
+  font-size:20px;
+  font-weight:900;
+  color:#fff;
+  letter-spacing:0.04em;
+}
+.logo-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:0.2em;
+  margin-top:1px;
+}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.online-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  animation:blink 2s infinite;
+}
+.online-txt{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text3);
+  letter-spacing:0.1em;
+}
+@keyframes blink{
+  0%,100%{opacity:1;}
+  50%{opacity:0.3;}
+}
+
+/* ── Nav Tabs ──────────────────────────────────────────────── */
+.nav{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+}
+.nav-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  gap:0;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border2) transparent;
+}
+.nav-inner::-webkit-scrollbar{
+  height:4px;
+}
+.nav-inner::-webkit-scrollbar-thumb{
+  background:var(--border2);
+  border-radius:2px;
+}
+.nav-btn{
+  background:none;
+  border:none;
+  border-bottom:2px solid transparent;
+  padding:12px 20px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.1em;
+  color:var(--text3);
+  transition:all 0.2s;
+  white-space:nowrap;
+}
+.nav-btn:hover{
+  color:var(--text2);
+}
+.nav-btn.active{
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+}
+
+/* ── Layout ────────────────────────────────────────────────── */
+.main{
+  max-width:1200px;
+  margin:0 auto;
+  padding:28px 32px;
+  position:relative;
+  z-index:1;
+}
+.tab-panel{
+  display:none;
+}
+.tab-panel.active{
+  display:block;
+  animation:fadeUp 0.3s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ── Section Title ─────────────────────────────────────────── */
+.section-title{
+  margin-bottom:20px;
+}
+.section-title h2{
+  font-size:22px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:-0.01em;
+}
+.section-title p{
+  color:var(--text2);
+  font-size:13px;
+  margin-top:5px;
+  line-height:1.5;
+}
+
+/* ── Card ──────────────────────────────────────────────────── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:20px;
+  transition:border-color 0.2s;
+}
+.card:hover{
+  border-color:var(--border2);
+}
+
+/* ── Form ──────────────────────────────────────────────────── */
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+.form-group{
+  margin-bottom:14px;
+}
+.form-label{
+  display:block;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--text3);
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.form-input{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:5px;
+  padding:10px 13px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  color:var(--text);
+  transition:border-color 0.2s,box-shadow 0.2s;
+  resize:vertical;
+}
+.form-input:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(0,200,255,0.12);
+}
+.form-input::placeholder{
+  color:var(--text3);
+}
+
+/* ── Buttons ───────────────────────────────────────────────── */
+.btn-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000;
+  border:none;
+  border-radius:5px;
+  padding:11px 28px;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  transition:all 0.2s;
+}
+.btn-primary:hover{
+  filter:brightness(1.15);
+  transform:translateY(-1px);
+}
+.btn-primary:active{
+  transform:translateY(0);
+}
+.btn-primary:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+  transform:none;
+  filter:none;
+}
+.btn-secondary{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  border-radius:5px;
+  padding:11px 18px;
+  font-size:13px;
+  transition:all 0.2s;
+}
+.btn-secondary:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.btn-sm{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--text3);
+  border-radius:4px;
+  padding:4px 12px;
+  font-size:11px;
+  font-family:'Share Tech Mono',monospace;
+  letter-spacing:0.06em;
+  transition:all 0.15s;
+}
+.btn-sm:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.scanning-msg{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  color:var(--accent);
+  animation:blink 1.2s infinite;
+}
+
+/* ── Risk Banner ───────────────────────────────────────────── */
+.risk-banner{
+  border-radius:8px;
+  padding:22px 26px;
+  margin-bottom:20px;
+  border:1px solid;
+  display:flex;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.risk-grade{
+  font-family:'Share Tech Mono',monospace;
+  font-size:56px;
+  font-weight:700;
+  line-height:1;
+  min-width:72px;
+  text-align:center;
+}
+.risk-info{
+  flex:1;
+  min-width:180px;
+}
+.risk-level-lbl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:0.15em;
+  opacity:0.6;
+  margin-bottom:4px;
+}
+.risk-level-title{
+  font-size:22px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+.risk-subject{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  opacity:0.55;
+  margin-bottom:8px;
+  word-break:break-all;
+}
+.risk-bar-wrap{
+  background:rgba(0,0,0,0.3);
+  border-radius:4px;
+  height:6px;
+  overflow:hidden;
+  max-width:380px;
+}
+.risk-bar-fill{
+  height:100%;
+  border-radius:4px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.risk-score-box{
+  text-align:center;
+  min-width:80px;
+}
+.risk-score-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:40px;
+  font-weight:700;
+  line-height:1;
+}
+.risk-score-lbl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:0.15em;
+  opacity:0.55;
+  margin-top:4px;
+}
+
+/* ── Category Chips ────────────────────────────────────────── */
+.cat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+  margin-bottom:20px;
+}
+.cat-chip{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:12px 14px;
+  text-align:center;
+}
+.cat-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:24px;
+  font-weight:700;
+}
+.cat-name{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:0.12em;
+  margin-top:4px;
+  text-transform:uppercase;
+}
+
+/* ── Findings ──────────────────────────────────────────────── */
+.findings-wrap{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.findings-hdr{
+  padding:12px 18px;
+  border-bottom:1px solid var(--border);
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text3);
+  letter-spacing:0.12em;
+}
+.finding-item{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 18px;
+  border-bottom:1px solid rgba(30,42,58,0.5);
+}
+.finding-item:last-child{
+  border-bottom:none;
+}
+.sev-badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:3px;
+  letter-spacing:0.08em;
+  white-space:nowrap;
+  margin-top:2px;
+}
+.sev-critical{
+  background:rgba(255,59,92,0.15);
+  color:var(--red);
+  border:1px solid rgba(255,59,92,0.3);
+}
+.sev-high{
+  background:rgba(255,119,48,0.15);
+  color:var(--orange);
+  border:1px solid rgba(255,119,48,0.3);
+}
+.sev-medium{
+  background:rgba(255,200,64,0.15);
+  color:var(--yellow);
+  border:1px solid rgba(255,200,64,0.3);
+}
+.sev-low{
+  background:rgba(0,230,118,0.15);
+  color:var(--green);
+  border:1px solid rgba(0,230,118,0.3);
+}
+.finding-body{
+  flex:1;
+}
+.finding-title{
+  font-size:13px;
+  font-weight:600;
+  color:#fff;
+  margin-bottom:3px;
+}
+.finding-desc{
+  font-size:12px;
+  color:var(--text2);
+  line-height:1.5;
+}
+.finding-matches{
+  margin-top:5px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text3);
+}
+
+/* ── IOC Table ─────────────────────────────────────────────── */
+.ioc-table{
+  width:100%;
+  border-collapse:collapse;
+}
+.ioc-table th{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:0.12em;
+  color:var(--text3);
+  text-align:left;
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg3);
+}
+.ioc-table td{
+  padding:10px 14px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  border-bottom:1px solid rgba(30,42,58,0.5);
+  word-break:break-all;
+}
+.ioc-table tr:last-child td{
+  border-bottom:none;
+}
+.ioc-table tr:hover td{
+  background:rgba(0,200,255,0.03);
+}
+.ioc-type-tag{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:3px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.08em;
+}
+.tag-url{
+  background:rgba(255,119,48,0.12);
+  color:var(--orange);
+  border:1px solid rgba(255,119,48,0.25);
+}
+.tag-ip{
+  background:rgba(255,59,92,0.12);
+  color:var(--red);
+  border:1px solid rgba(255,59,92,0.25);
+}
+.tag-domain{
+  background:rgba(255,200,64,0.12);
+  color:var(--yellow);
+  border:1px solid rgba(255,200,64,0.25);
+}
+.tag-email{
+  background:rgba(0,200,255,0.12);
+  color:var(--accent);
+  border:1px solid rgba(0,200,255,0.25);
+}
+
+/* ── Actions Panel ─────────────────────────────────────────── */
+.action-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.action-item{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:12px 16px;
+}
+.action-prio{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:3px;
+  letter-spacing:0.08em;
+  white-space:nowrap;
+  margin-top:2px;
+}
+.prio-immediate{
+  background:rgba(255,59,92,0.15);
+  color:var(--red);
+  border:1px solid rgba(255,59,92,0.3);
+}
+.prio-high{
+  background:rgba(255,119,48,0.15);
+  color:var(--orange);
+  border:1px solid rgba(255,119,48,0.3);
+}
+.prio-standard{
+  background:rgba(0,200,255,0.12);
+  color:var(--accent);
+  border:1px solid rgba(0,200,255,0.25);
+}
+.action-text{
+  font-size:13px;
+  color:var(--text);
+  line-height:1.5;
+}
+.action-sub{
+  font-size:11px;
+  color:var(--text2);
+  margin-top:3px;
+}
+
+/* ── History ───────────────────────────────────────────────── */
+.history-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.history-item{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.history-item:hover{
+  border-color:var(--accent);
+}
+.hist-score{
+  font-family:'Share Tech Mono',monospace;
+  font-size:22px;
+  font-weight:700;
+  min-width:52px;
+  text-align:center;
+}
+.hist-info{
+  flex:1;
+  overflow:hidden;
+}
+.hist-subject{
+  font-size:13px;
+  color:#fff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.hist-meta{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--text3);
+  margin-top:3px;
+}
+.hist-arrow{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--accent);
+}
+
+/* ── Samples ───────────────────────────────────────────────── */
+.samples-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+}
+.sample-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:18px;
+  transition:border-color 0.2s;
+}
+.sample-card:hover{
+  border-color:var(--border2);
+}
+.sample-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:0.15em;
+  color:var(--text3);
+  margin-bottom:7px;
+}
+.sample-name{
+  font-size:15px;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:8px;
+}
+.sample-detail{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text2);
+  margin-bottom:3px;
+  word-break:break-all;
+}
+.sample-btn{
+  margin-top:14px;
+  width:100%;
+  background:rgba(0,200,255,0.06);
+  border:1px solid rgba(0,200,255,0.2);
+  color:var(--accent);
+  border-radius:5px;
+  padding:8px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.1em;
+  transition:all 0.2s;
+}
+.sample-btn:hover{
+  background:rgba(0,200,255,0.12);
+  border-color:var(--accent);
+}
+
+/* ── Empty ─────────────────────────────────────────────────── */
+.empty{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:60px 32px;
+  text-align:center;
+}
+.empty-icon{
+  font-size:36px;
+  opacity:0.2;
+  margin-bottom:14px;
+}
+.empty-title{
+  font-size:16px;
+  font-weight:600;
+  color:var(--text2);
+  margin-bottom:6px;
+}
+.empty-desc{
+  font-size:13px;
+  color:var(--text3);
+}
+
+/* ── Severity Ref ──────────────────────────────────────────── */
+.sev-ref-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+.sev-ref-item{
+  border-radius:6px;
+  padding:12px 14px;
+}
+
+/* ── MITRE ─────────────────────────────────────────────────── */
+.mitre-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.mitre-item{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:12px 16px;
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+}
+.mitre-id{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--accent);
+  min-width:90px;
+  padding-top:1px;
+}
+.mitre-name{
+  font-size:13px;
+  font-weight:600;
+  color:#fff;
+  margin-bottom:3px;
+}
+.mitre-desc{
+  font-size:12px;
+  color:var(--text2);
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+
+/* Tablets and smaller */
+@media(max-width:900px){
+  .cat-grid{
+    grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  }
+  .risk-grade{
+    font-size:48px;
+    min-width:60px;
+  }
+  .risk-score-num{
+    font-size:32px;
+  }
+  .samples-grid{
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  }
+}
+
+/* Mobile devices */
+@media(max-width:720px){
+  .main{
+    padding:18px 16px;
+  }
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+  .risk-banner{
+    flex-direction:column;
+    padding:18px 16px;
+    gap:16px;
+  }
+  .risk-grade{
+    font-size:42px;
+    min-width:auto;
+  }
+  .risk-info{
+    width:100%;
+    text-align:center;
+  }
+  .risk-bar-wrap{
+    max-width:100%;
+  }
+  .risk-score-box{
+    width:100%;
+  }
+  .nav{
+    padding:0 16px;
+  }
+  .header{
+    padding:0 16px;
+  }
+  .logo-sub{
+    font-size:7px;
+  }
+  .section-title h2{
+    font-size:18px;
+  }
+  .cat-grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .samples-grid{
+    grid-template-columns:1fr;
+  }
+  .finding-item{
+    flex-direction:column;
+    gap:8px;
+  }
+  .action-item{
+    flex-direction:column;
+    gap:8px;
+  }
+  .mitre-item{
+    flex-direction:column;
+    gap:8px;
+  }
+  .mitre-id{
+    min-width:auto;
+  }
+  .history-item{
+    flex-wrap:wrap;
+  }
+  .hist-score{
+    min-width:40px;
+    font-size:18px;
+  }
+  .ioc-table{
+    font-size:11px;
+  }
+  .ioc-table th,
+  .ioc-table td{
+    padding:8px 10px;
+  }
+  .btn-row{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .btn-primary,
+  .btn-secondary{
+    width:100%;
+    text-align:center;
+  }
+}
+
+/* Extra small devices */
+@media(max-width:480px){
+  .header-inner{
+    height:auto;
+    padding:10px 0;
+  }
+  .logo-hex{
+    width:28px;
+    height:28px;
+    font-size:12px;
+  }
+  .logo-text{
+    font-size:16px;
+  }
+  .logo-sub{
+    display:none;
+  }
+  .online-txt{
+    display:none;
+  }
+  .nav-btn{
+    padding:10px 14px;
+    font-size:10px;
+  }
+  .section-title h2{
+    font-size:16px;
+  }
+  .section-title p{
+    font-size:12px;
+  }
+  .card{
+    padding:16px;
+  }
+  .empty{
+    padding:40px 20px;
+  }
+  .cat-chip{
+    padding:8px 10px;
+  }
+  .cat-num{
+    font-size:20px;
+  }
+  .sev-ref-grid{
+    grid-template-columns:1fr;
+  }
+}

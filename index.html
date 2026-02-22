@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ThreatLens — Email Threat Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-hex">TL</div>
+      <div>
+        <div class="logo-text">ThreatLens</div>
+        <div class="logo-sub">EMAIL THREAT ANALYSIS PLATFORM</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="online-dot"></div>
+      <span class="online-txt">ENGINE READY</span>
+    </div>
+  </div>
+</header>
+
+<!-- Nav -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTab('analyze')" aria-label="Analyze email" title="Analyze an email for threats">⊕ ANALYZE</button>
+    <button class="nav-btn" onclick="switchTab('results')"  id="tab-results" aria-label="View results" title="View analysis results">◈ RESULTS</button>
+    <button class="nav-btn" onclick="switchTab('iocs')"     id="tab-iocs" aria-label="IOC Extractor" title="View extracted indicators of compromise">⊘ IOC EXTRACTOR</button>
+    <button class="nav-btn" onclick="switchTab('actions')"  id="tab-actions" aria-label="Response actions" title="View recommended response actions">⊡ RESPONSE ACTIONS</button>
+    <button class="nav-btn" onclick="switchTab('mitre')"    id="tab-mitre" aria-label="MITRE ATT&CK" title="View MITRE ATT&CK mappings">◉ MITRE ATT&CK</button>
+    <button class="nav-btn" onclick="switchTab('history')"  id="tab-history" aria-label="Analysis history" title="View analysis history">≡ HISTORY</button>
+    <button class="nav-btn" onclick="switchTab('samples')" aria-label="Sample emails" title="Load sample emails for testing">⊞ SAMPLES</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ── ANALYZE TAB ── -->
+  <div class="tab-panel active" id="panel-analyze" role="tabpanel" aria-label="Analyze email">
+    <div class="section-title">
+      <h2>Email Threat Analysis</h2>
+      <p>Paste the email content below. The engine will detect phishing, malware, spoofing, and social engineering indicators.</p>
+    </div>
+    <div class="card">
+      <form id="analysis-form" onsubmit="event.preventDefault(); runAnalysis();">
+        <div class="form-grid">
+          <div>
+            <label class="form-label" for="f-from">From (Sender)</label>
+            <input class="form-input" id="f-from" type="email" placeholder="sender@example.com" aria-describedby="from-hint" autocomplete="email" />
+            <small id="from-hint" style="font-size:11px;color:var(--text3);display:block;margin-top:4px;">Sender's email address</small>
+          </div>
+          <div>
+            <label class="form-label" for="f-to">To (Recipient)</label>
+            <input class="form-input" id="f-to" type="email" placeholder="you@company.com" aria-describedby="to-hint" autocomplete="email" />
+            <small id="to-hint" style="font-size:11px;color:var(--text3);display:block;margin-top:4px;">Recipient's email address</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-subject">Subject Line</label>
+          <input class="form-input" id="f-subject" type="text" placeholder="Email subject..." aria-describedby="subject-hint" />
+          <small id="subject-hint" style="font-size:11px;color:var(--text3);display:block;margin-top:4px;">Email subject line (required if body is empty)</small>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-body">Email Body</label>
+          <textarea class="form-input" id="f-body" rows="9" placeholder="Paste the full email body here..." aria-describedby="body-hint"></textarea>
+          <small id="body-hint" style="font-size:11px;color:var(--text3);display:block;margin-top:4px;">Full email content including any suspicious links or text</small>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-headers">Raw Headers (Optional)</label>
+          <textarea class="form-input" id="f-headers" rows="3" placeholder="Received: from... DKIM-Signature: ..." aria-describedby="headers-hint"></textarea>
+          <small id="headers-hint" style="font-size:11px;color:var(--text3);display:block;margin-top:4px;">Email headers for additional analysis (optional but recommended)</small>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-analyze" type="submit" aria-label="Analyze email for threats" title="Click to analyze the email">⚡ ANALYZE THREAT</button>
+          <button class="btn-secondary" type="button" onclick="clearForm()" aria-label="Clear form" title="Clear all form fields">✕ CLEAR</button>
+          <span class="scanning-msg" id="scan-msg" style="display:none;" role="status" aria-live="polite">Scanning for indicators...</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── RESULTS TAB ── -->
+  <div class="tab-panel" id="panel-results" role="tabpanel" aria-label="Analysis results">
+    <div id="results-content">
+      <div class="empty">
+        <div class="empty-icon">◈</div>
+        <div class="empty-title">No analysis yet</div>
+        <div class="empty-desc">Go to Analyze and scan an email first. You can also try loading a sample email from the Samples tab.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── IOC EXTRACTOR TAB ── -->
+  <div class="tab-panel" id="panel-iocs" role="tabpanel" aria-label="IOC extractor">
+    <div id="ioc-content">
+      <div class="empty">
+        <div class="empty-icon">⊘</div>
+        <div class="empty-title">No IOCs extracted yet</div>
+        <div class="empty-desc">Analyze an email to extract Indicators of Compromise such as URLs, IPs, domains, and email addresses.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESPONSE ACTIONS TAB ── -->
+  <div class="tab-panel" id="panel-actions" role="tabpanel" aria-label="Response actions">
+    <div id="actions-content">
+      <div class="empty">
+        <div class="empty-icon">⊡</div>
+        <div class="empty-title">No response actions yet</div>
+        <div class="empty-desc">Analyze an email to generate recommended SOC response actions based on threat severity.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MITRE ATT&CK TAB ── -->
+  <div class="tab-panel" id="panel-mitre" role="tabpanel" aria-label="MITRE ATT&CK mappings">
+    <div id="mitre-content">
+      <div class="empty">
+        <div class="empty-icon">◉</div>
+        <div class="empty-title">No MITRE mappings yet</div>
+        <div class="empty-desc">Analyze an email to map findings to MITRE ATT&CK techniques and tactics.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HISTORY TAB ── -->
+  <div class="tab-panel" id="panel-history" role="tabpanel" aria-label="Analysis history">
+    <div class="section-title">
+      <h2>Analysis History</h2>
+      <p>All scans from this session. Click any entry to reload its results. History is cleared when you close the browser.</p>
+    </div>
+    <div id="history-list">
+      <div class="empty">
+        <div class="empty-icon">≡</div>
+        <div class="empty-title">No history yet</div>
+        <div class="empty-desc">Previous analyses will appear here after you scan your first email.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SAMPLES TAB ── -->
+  <div class="tab-panel" id="panel-samples" role="tabpanel" aria-label="Sample emails">
+    <div class="section-title">
+      <h2>Sample Emails</h2>
+      <p>Load a pre-built email to test the analysis engine. These samples contain various types of threats for demonstration purposes.</p>
+    </div>
+    <div class="samples-grid" id="samples-grid"></div>
+
+    <div style="margin-top:28px;">
+      <div class="section-title"><h2>Severity Reference</h2></div>
+      <div class="card">
+        <div class="sev-ref-grid">
+          <div class="sev-ref-item" style="background:var(--red-bg);border:1px solid rgba(255,59,92,0.2);">
+            <div style="color:var(--red);font-weight:700;font-size:13px;margin-bottom:5px;">☠ CRITICAL</div>
+            <div style="font-size:12px;color:var(--text2);">Immediate action required. High certainty of malicious intent or active credential theft.</div>
+          </div>
+          <div class="sev-ref-item" style="background:var(--orange-bg);border:1px solid rgba(255,119,48,0.2);">
+            <div style="color:var(--orange);font-weight:700;font-size:13px;margin-bottom:5px;">⚠ HIGH</div>
+            <div style="font-size:12px;color:var(--text2);">Strong indicators present. Likely malicious. Escalate and investigate promptly.</div>
+          </div>
+          <div class="sev-ref-item" style="background:var(--yellow-bg);border:1px solid rgba(255,200,64,0.2);">
+            <div style="color:var(--yellow);font-weight:700;font-size:13px;margin-bottom:5px;">◉ MEDIUM</div>
+            <div style="font-size:12px;color:var(--text2);">Suspicious signals detected. Manual review recommended before delivery.</div>
+          </div>
+          <div class="sev-ref-item" style="background:var(--green-bg);border:1px solid rgba(0,230,118,0.2);">
+            <div style="color:var(--green);font-weight:700;font-size:13px;margin-bottom:5px;">● LOW</div>
+            <div style="font-size:12px;color:var(--text2);">Minor concerns. Low immediate risk. Monitor for patterns.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─── Data ─────────────────────────────────────────────────────────────────────
+
+const INDICATORS = {
+  phishing: [
+    { re: /urgent|immediately|act now|limited time|expires in|deadline/i,        label: "Urgency Language",        sev: "high"     },
+    { re: /verify your account|confirm your identity|update.*information|suspended|your account.*locked/i, label: "Account Manipulation", sev: "high" },
+    { re: /click here|click the link below|follow this link|tap here/i,          label: "Suspicious Call-to-Action",sev: "medium"   },
+    { re: /prize|winner|congratulations|you.ve won|lottery|reward|gift card/i,   label: "Social Engineering Lure", sev: "high"     },
+    { re: /\b(paypal|amazon|netflix|microsoft|apple|google|irs|fedex|ups|bank of america|wells fargo|chase)\b/i, label: "Brand Impersonation", sev: "high" },
+    { re: /password|username|ssn|social security|credit card|billing info|payment details/i, label: "Credential Harvesting", sev: "critical" },
+    { re: /dear customer|dear user|dear valued|dear account holder/i,            label: "Generic Salutation",      sev: "low"      },
+    { re: /your (account|access|service) will (be|expire|end)/i,                 label: "Account Threat",          sev: "high"     },
+  ],
+  malicious_links: [
+    { re: /https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/gi,    label: "IP-Based URL",            sev: "critical" },
+    { re: /bit\.ly|tinyurl\.com|goo\.gl|t\.co|ow\.ly|is\.gd|buff\.ly|rb\.gy/gi, label: "URL Shortener",  sev: "medium"   },
+    { re: /\.(ru|cn|tk|xyz|top|click|gq|cf|ml|ga)\//gi,           label: "Suspicious TLD",          sev: "high"     },
+    { re: /https?:\/\/[a-z0-9-]+\.(net|org|info|biz|co)\/(login|signin|verify|secure|account)/gi, label: "Lookalike Login Page", sev: "high" },
+    { re: /http:\/\//gi,                                           label: "Non-HTTPS Link",          sev: "medium"   },
+  ],
+  spoofing: [
+    { re: /reply-to:/i,                                            label: "Reply-To Header Present", sev: "medium"   },
+    { re: /no-reply|noreply|do-not-reply/i,                        label: "No-Reply Sender",         sev: "low"      },
+    { re: /from:.*@(?!gmail|outlook|yahoo|hotmail|icloud|proton)/i,label: "Uncommon Sender Domain",  sev: "medium"   },
+  ],
+  malware: [
+    { re: /\.(exe|vbs|js|ps1|bat|cmd|scr|pif|hta|jar|msi)\b/gi,  label: "Executable File Extension",sev: "critical" },
+    { re: /enable (editing|content|macros?)/i,                     label: "Macro Enablement Request", sev: "critical" },
+    { re: /download.*attachment|open.*file|view.*document/i,       label: "Download/Open Prompt",    sev: "medium"   },
+    { re: /invoice|receipt|statement|shipment|delivery notice/i,   label: "Document Lure",           sev: "medium"   },
+    { re: /ransomware|encrypted.*files|pay.*bitcoin|decrypt/i,     label: "Ransomware Indicators",   sev: "critical" },
+  ],
+  spam: [
+    { re: /unsubscribe|opt.out|remove.*list/i,                     label: "Unsubscribe Indicator",   sev: "low"      },
+    { re: /\b(free|discount|sale|promo|offer|deal|coupon)\b/i,     label: "Commercial Solicitation", sev: "low"      },
+    { re: /\$\d+|earn money|make \$|work from home|passive income/i,label: "Financial Solicitation", sev: "medium"   },
+  ],
+};
+
+const SEV_COLOR  = { critical: "var(--red)",    high: "var(--orange)", medium: "var(--yellow)", low: "var(--green)" };
+const SEV_BG     = { critical: "var(--red-bg)", high: "var(--orange-bg)", medium: "var(--yellow-bg)", low: "var(--green-bg)" };
+const SEV_SCORE  = { critical: 40, high: 20, medium: 10, low: 3 };
+
+const MITRE_MAP = {
+  "Credential Harvesting":      { id: "T1598.003", name: "Phishing for Information: Spearphishing Link",   tactic: "Reconnaissance" },
+  "Brand Impersonation":        { id: "T1566.002", name: "Phishing: Spearphishing Link",                   tactic: "Initial Access"  },
+  "Account Manipulation":       { id: "T1566.001", name: "Phishing: Spearphishing Attachment",             tactic: "Initial Access"  },
+  "Urgency Language":           { id: "T1585.001", name: "Establish Accounts: Social Media Accounts",      tactic: "Resource Dev."   },
+  "Macro Enablement Request":   { id: "T1204.002", name: "User Execution: Malicious File",                 tactic: "Execution"       },
+  "Executable File Extension":  { id: "T1204.002", name: "User Execution: Malicious File",                 tactic: "Execution"       },
+  "Ransomware Indicators":      { id: "T1486",     name: "Data Encrypted for Impact",                      tactic: "Impact"          },
+  "IP-Based URL":               { id: "T1583.003", name: "Acquire Infrastructure: Virtual Private Server", tactic: "Resource Dev."   },
+  "Lookalike Login Page":       { id: "T1056.003", name: "Input Capture: Web Portal Capture",              tactic: "Collection"      },
+  "URL Shortener":              { id: "T1027",     name: "Obfuscated Files or Information",                tactic: "Defense Evasion" },
+};
+
+const SAMPLES = [
+  {
+    name: "PayPal Account Suspension",
+    tag: "PHISHING — CREDENTIAL THEFT",
+    from: "security@paypa1-alert.net",
+    to: "victim@company.com",
+    subject: "URGENT: Your PayPal account has been permanently suspended",
+    body: `Dear Customer,
+
+We have detected suspicious activity on your PayPal account and your account has been suspended immediately.
+
+To restore access you MUST verify your identity within 24 hours or your account will be permanently closed.
+
+Click here to verify: http://192.168.10.45/paypal-login/verify.php
+
+You will need to provide:
+- Username and password
+- Credit card information
+- Social Security Number
+
+This is URGENT. Act now before your account expires.
+
+PayPal Security Team`,
+  },
+  {
+    name: "Invoice Malware Delivery",
+    tag: "MALWARE — MACRO DOCUMENT",
+    from: "billing@trusted-invoices.net",
+    to: "finance@company.com",
+    subject: "Invoice #INV-2025-4421 — Action Required",
+    body: `Hi,
+
+Please find your invoice attached for services this month. 
+
+IMPORTANT: To view the invoice you must enable editing and enable content in the document.
+
+Download invoice: https://bit.ly/inv2025doc
+
+Also attached is invoice_march2025.exe for your records system.
+
+The invoice is due within 30 days.
+
+Accounts Payable`,
+  },
+  {
+    name: "Microsoft 365 Phish",
+    tag: "PHISHING — BRAND IMPERSONATION",
+    from: "admin@microsoft-secure-alerts.xyz",
+    to: "employee@company.com",
+    subject: "Your Microsoft account will expire in 24 hours",
+    body: `Dear valued Microsoft user,
+
+Your Microsoft 365 account will expire in 24 hours due to inactivity.
+
+Your account will be suspended unless you sign in immediately.
+
+Click here to keep your account active: http://bit.ly/ms365-verify
+
+Enter your username, password, and billing information to confirm your identity.
+
+Microsoft Security Team
+support@microsoft.com`,
+  },
+  {
+    name: "Ransomware Extortion",
+    tag: "RANSOMWARE — EXTORTION",
+    from: "noreply@darkweb-ops.ru",
+    to: "admin@company.com",
+    subject: "Your files have been encrypted — READ IMMEDIATELY",
+    body: `Your company network has been compromised. 
+
+All your files are now encrypted with military-grade ransomware.
+
+To decrypt your files you must pay 2.5 Bitcoin to: 1A2B3C4D5E6F...
+
+If you do not pay within 72 hours all your encrypted files will be permanently deleted and published online.
+
+Do NOT contact law enforcement. Do NOT attempt to restore from backup.
+
+Download our decrypt tool: http://45.33.12.88/decrypt.exe`,
+  },
+  {
+    name: "Lottery Scam",
+    tag: "SPAM — SOCIAL ENGINEERING",
+    from: "winners@global-lottery-2025.tk",
+    to: "you@email.com",
+    subject: "Congratulations! You've won $2,500,000 USD",
+    body: `Dear Winner,
+
+Congratulations! You have been selected as the winner of our Global International Lottery 2025!
+
+Prize: $2,500,000 USD
+
+To claim your prize send us:
+- Full name, address, date of birth
+- Bank account details
+- A processing fee of $200 via gift card
+
+This offer expires in 48 hours. Act now!
+
+Lottery Commission
+info@lottery-winners.net`,
+  },
+  {
+    name: "Clean Business Email",
+    tag: "LEGITIMATE — NO THREAT",
+    from: "sarah.jones@acmecorp.com",
+    to: "sales@company.com",
+    subject: "Partnership Meeting Request — Q2 2025",
+    body: `Hello,
+
+I'm Sarah from Acme Corporation. I'd love to schedule a brief call to explore a potential partnership between our organizations.
+
+We've been following your company's work and believe there's a great opportunity for collaboration.
+
+Please let me know your availability next week. You can reach me at sarah.jones@acmecorp.com or +1 (555) 987-6543.
+
+Looking forward to connecting.
+
+Best,
+Sarah Jones
+Director of Partnerships
+Acme Corporation`,
+  },
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+
+let currentResult = null;
+let history = [];
+
+// ─── Tab Switching ────────────────────────────────────────────────────────────
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── Analysis ─────────────────────────────────────────────────────────────────
+
+function runAnalysis() {
+  const from    = document.getElementById('f-from').value.trim();
+  const to      = document.getElementById('f-to').value.trim();
+  const subject = document.getElementById('f-subject').value.trim();
+  const body    = document.getElementById('f-body').value.trim();
+  const headers = document.getElementById('f-headers').value.trim();
+
+  if (!body && !subject) { alert('Please enter at least a subject or email body.'); return; }
+
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('scan-msg').style.display = 'inline';
+
+  setTimeout(() => {
+    const result = analyze({ from, to, subject, body, headers });
+    result.timestamp = new Date().toLocaleString();
+    result.id = Date.now();
+    currentResult = result;
+    history.unshift(result);
+    if (history.length > 30) history.pop();
+
+    renderResults(result);
+    renderIOCs(result);
+    renderActions(result);
+    renderMITRE(result);
+    renderHistory();
+
+    document.getElementById('btn-analyze').disabled = false;
+    document.getElementById('scan-msg').style.display = 'none';
+
+    // Auto-switch to results
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-results').classList.add('active');
+    document.getElementById('tab-results').classList.add('active');
+  }, 800);
+}
+
+function analyze({ from, to, subject, body, headers }) {
+  const full = [from, subject, body, headers].join(' ');
+  const findings = [];
+
+  for (const [cat, list] of Object.entries(INDICATORS)) {
+    for (const ind of list) {
+      const matches = full.match(ind.re);
+      if (matches) {
+        findings.push({ category: cat, label: ind.label, sev: ind.sev, matches: [...new Set(matches)].slice(0, 3) });
+      }
+    }
+  }
+
+  const score = Math.min(100, findings.reduce((a, f) => a + (SEV_SCORE[f.sev] || 0), 0));
+  const critical = findings.filter(f => f.sev === 'critical').length;
+  const high     = findings.filter(f => f.sev === 'high').length;
+  const medium   = findings.filter(f => f.sev === 'medium').length;
+  const low      = findings.filter(f => f.sev === 'low').length;
+
+  let threatLevel, grade, gradeColor;
+  if      (score >= 60) { threatLevel = 'CRITICAL THREAT'; grade = 'F'; gradeColor = 'var(--red)';    }
+  else if (score >= 40) { threatLevel = 'HIGH RISK';       grade = 'D'; gradeColor = 'var(--orange)'; }
+  else if (score >= 20) { threatLevel = 'MEDIUM RISK';     grade = 'C'; gradeColor = 'var(--yellow)'; }
+  else if (score  >  0) { threatLevel = 'LOW RISK';        grade = 'B'; gradeColor = 'var(--green)';  }
+  else                  { threatLevel = 'CLEAN';            grade = 'A'; gradeColor = 'var(--green)';  }
+
+  // Category breakdown
+  const cats = {};
+  for (const k of Object.keys(INDICATORS)) cats[k] = findings.filter(f => f.category === k).length;
+
+  // IOC extraction
+  const iocs = [];
+  const bodyText = body + ' ' + headers;
+  (bodyText.match(/https?:\/\/[^\s"'<>]+/gi) || []).forEach(u => iocs.push({ type: 'URL', value: u }));
+  (bodyText.match(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g) || []).forEach(ip => iocs.push({ type: 'IP', value: ip }));
+  const dm = from.match(/@([^\s>]+)/);
+  if (dm) iocs.push({ type: 'Domain', value: dm[1] });
+  (full.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/g) || []).forEach(e => iocs.push({ type: 'Email', value: e }));
+
+  // MITRE
+  const mitreHits = [];
+  const seen = new Set();
+  for (const f of findings) {
+    const m = MITRE_MAP[f.label];
+    if (m && !seen.has(m.id)) { mitreHits.push({ ...m, label: f.label }); seen.add(m.id); }
+  }
+
+  return { from, to, subject, body, findings, score, threatLevel, grade, gradeColor, critical, high, medium, low, cats, iocs, mitreHits };
+}
+
+// ─── Render Results ───────────────────────────────────────────────────────────
+
+function renderResults(r) {
+  const sevBorderColor = r.score >= 60 ? 'rgba(255,59,92,0.35)' : r.score >= 40 ? 'rgba(255,119,48,0.35)' : r.score >= 20 ? 'rgba(255,200,64,0.35)' : 'rgba(0,230,118,0.35)';
+  const sevBannerBg    = r.score >= 60 ? 'var(--red-bg)' : r.score >= 40 ? 'var(--orange-bg)' : r.score >= 20 ? 'var(--yellow-bg)' : 'var(--green-bg)';
+
+  const catKeys = { phishing: 'Phishing', malicious_links: 'Malicious Links', spoofing: 'Spoofing', malware: 'Malware', spam: 'Spam' };
+
+  let findingsHtml = '';
+  if (r.findings.length === 0) {
+    findingsHtml = `<div style="text-align:center;padding:36px;color:var(--green);">
+      <div style="font-size:32px;margin-bottom:10px;">✓</div>
+      <div style="font-size:16px;font-weight:700;">No Threats Detected</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:5px;">Email appears clean based on heuristic analysis.</div>
+    </div>`;
+  } else {
+    findingsHtml = r.findings.map(f => `
+      <div class="finding-item">
+        <span class="sev-badge sev-${f.sev}">${f.sev.toUpperCase()}</span>
+        <div class="finding-body">
+          <div class="finding-title">${f.label}</div>
+          <div class="finding-desc">Category: <span style="color:var(--accent)">${f.category.replace(/_/g,' ')}</span></div>
+          ${f.matches.length ? `<div class="finding-matches">Matched: "${f.matches.join('", "')}"</div>` : ''}
+        </div>
+      </div>`).join('');
+  }
+
+  document.getElementById('results-content').innerHTML = `
+    <div class="risk-banner" style="background:${sevBannerBg};border-color:${sevBorderColor};">
+      <div class="risk-grade" style="color:${r.gradeColor}">${r.grade}</div>
+      <div class="risk-info">
+        <div class="risk-level-lbl">THREAT ASSESSMENT</div>
+        <div class="risk-level-title" style="color:${r.gradeColor}">${r.threatLevel}</div>
+        <div class="risk-subject">"${r.subject || '(no subject)'}"</div>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar-fill" style="width:${r.score}%;background:${r.gradeColor};"></div>
+        </div>
+      </div>
+      <div class="risk-score-box">
+        <div class="risk-score-num" style="color:${r.gradeColor}">${r.score}</div>
+        <div class="risk-score-lbl">RISK SCORE / 100</div>
+      </div>
+    </div>
+
+    <div class="cat-grid">
+      ${Object.entries(catKeys).map(([k,v]) => `
+        <div class="cat-chip">
+          <div class="cat-num" style="color:${r.cats[k] > 0 ? 'var(--orange)' : 'var(--text3)'}">${r.cats[k]}</div>
+          <div class="cat-name">${v}</div>
+        </div>`).join('')}
+      <div class="cat-chip">
+        <div class="cat-num" style="color:var(--red)">${r.critical}</div>
+        <div class="cat-name">Critical</div>
+      </div>
+      <div class="cat-chip">
+        <div class="cat-num" style="color:var(--green)">${r.findings.filter(f=>f.sev==='low').length}</div>
+        <div class="cat-name">Low Sev.</div>
+      </div>
+    </div>
+
+    <div class="findings-wrap">
+      <div class="findings-hdr">DETECTION FINDINGS — ${r.findings.length} INDICATOR${r.findings.length !== 1 ? 'S' : ''}</div>
+      ${findingsHtml}
+    </div>
+  `;
+}
+
+// ─── Render IOCs ──────────────────────────────────────────────────────────────
+
+function renderIOCs(r) {
+  const unique = [...new Map(r.iocs.map(i => [i.value, i])).values()];
+  if (!unique.length) {
+    document.getElementById('ioc-content').innerHTML = `<div class="empty"><div class="empty-icon">⊘</div><div class="empty-title">No IOCs extracted</div><div class="empty-desc">No URLs, IPs, or domains found in this email.</div></div>`;
+    return;
+  }
+  const tagMap = { URL: 'tag-url', IP: 'tag-ip', Domain: 'tag-domain', Email: 'tag-email' };
+  document.getElementById('ioc-content').innerHTML = `
+    <div class="section-title"><h2>Extracted IOCs</h2><p>${unique.length} indicators of compromise extracted for threat intelligence enrichment.</p></div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="ioc-table">
+        <thead>
+          <tr><th>TYPE</th><th>INDICATOR</th><th>ACTION</th></tr>
+        </thead>
+        <tbody>
+          ${unique.map(ioc => `
+            <tr>
+              <td><span class="ioc-type-tag ${tagMap[ioc.type] || ''}">${ioc.type}</span></td>
+              <td style="color:var(--text)">${ioc.value}</td>
+              <td><button class="btn-sm" onclick="copyText('${ioc.value.replace(/'/g,"\\'")}')">COPY</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ─── Render Actions ───────────────────────────────────────────────────────────
+
+function renderActions(r) {
+  const actions = [];
+  if (r.score >= 40) {
+    actions.push({ prio: 'immediate', label: 'IMMEDIATE', text: 'Quarantine this email immediately', sub: 'Remove from all user mailboxes and isolate for forensic review.' });
+    actions.push({ prio: 'immediate', label: 'IMMEDIATE', text: 'Alert the SOC team and open an incident ticket', sub: 'Escalate to Tier 2 analysts with all extracted IOCs.' });
+  }
+  if (r.iocs.some(i => i.type === 'IP')) {
+    actions.push({ prio: 'high', label: 'HIGH', text: 'Block IP addresses in firewall and SIEM', sub: r.iocs.filter(i => i.type === 'IP').map(i => i.value).join(', ') });
+  }
+  if (r.iocs.some(i => i.type === 'URL')) {
+    actions.push({ prio: 'high', label: 'HIGH', text: 'Submit URLs to VirusTotal and URLScan.io', sub: 'Detonate in a sandbox before blacklisting. Add to proxy blocklist.' });
+  }
+  if (r.iocs.some(i => i.type === 'Domain')) {
+    actions.push({ prio: 'high', label: 'HIGH', text: 'Add sender domain to email blocklist', sub: 'Block at the MTA gateway and update threat intel feeds.' });
+  }
+  if (r.findings.some(f => f.label === 'Credential Harvesting')) {
+    actions.push({ prio: 'immediate', label: 'IMMEDIATE', text: 'Check for compromised credentials', sub: 'If any users clicked the link, force password reset and check for unauthorized access.' });
+  }
+  actions.push({ prio: 'standard', label: 'STANDARD', text: 'Preserve email headers for forensic investigation', sub: 'Export full headers and raw email as .eml file for evidence.' });
+  actions.push({ prio: 'standard', label: 'STANDARD', text: 'Document findings in ticketing system', sub: 'Log IOCs, findings, and timeline in JIRA / ServiceNow / TheHive.' });
+  actions.push({ prio: 'standard', label: 'STANDARD', text: 'Notify affected users with awareness guidance', sub: 'Send security awareness reminder if users received this email.' });
+
+  document.getElementById('actions-content').innerHTML = `
+    <div class="section-title"><h2>Response Actions</h2><p>Recommended SOC actions based on detected threat level: <strong style="color:${r.gradeColor}">${r.threatLevel}</strong></p></div>
+    <div class="action-list">
+      ${actions.map(a => `
+        <div class="action-item">
+          <div class="action-prio prio-${a.prio}">${a.label}</div>
+          <div>
+            <div class="action-text">${a.text}</div>
+            <div class="action-sub">${a.sub}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ─── Render MITRE ─────────────────────────────────────────────────────────────
+
+function renderMITRE(r) {
+  if (!r.mitreHits.length) {
+    document.getElementById('mitre-content').innerHTML = `<div class="empty"><div class="empty-icon">◉</div><div class="empty-title">No MITRE mappings found</div><div class="empty-desc">No matching ATT&CK techniques for this email.</div></div>`;
+    return;
+  }
+  document.getElementById('mitre-content').innerHTML = `
+    <div class="section-title"><h2>MITRE ATT&CK Mapping</h2><p>${r.mitreHits.length} technique${r.mitreHits.length !== 1 ? 's' : ''} mapped based on detected indicators.</p></div>
+    <div class="mitre-list">
+      ${r.mitreHits.map(m => `
+        <div class="mitre-item">
+          <div class="mitre-id">${m.id}</div>
+          <div class="mitre-body">
+            <div class="mitre-name">${m.name}</div>
+            <div class="mitre-desc">Tactic: <span style="color:var(--accent)">${m.tactic}</span> · Triggered by: ${m.label}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ─── Render History ───────────────────────────────────────────────────────────
+
+function renderHistory() {
+  if (!history.length) return;
+  document.getElementById('history-list').innerHTML = `
+    <div class="section-title"><h2>Analysis History</h2><p>${history.length} scan${history.length !== 1 ? 's' : ''} this session.</p></div>
+    <div class="history-list">
+      ${history.map((r, i) => `
+        <div class="history-item" onclick="loadHistory(${i})">
+          <div class="hist-score" style="color:${r.gradeColor}">${r.grade}</div>
+          <div class="hist-info">
+            <div class="hist-subject">${r.subject || '(no subject)'}</div>
+            <div class="hist-meta">From: ${r.from || 'unknown'} · Score: ${r.score}/100 · ${r.findings.length} findings · ${r.timestamp}</div>
+          </div>
+          <div class="hist-arrow">VIEW →</div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function loadHistory(i) {
+  currentResult = history[i];
+  renderResults(currentResult);
+  renderIOCs(currentResult);
+  renderActions(currentResult);
+  renderMITRE(currentResult);
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-results').classList.add('active');
+  document.getElementById('tab-results').classList.add('active');
+}
+
+// ─── Render Samples ───────────────────────────────────────────────────────────
+
+function renderSamples() {
+  document.getElementById('samples-grid').innerHTML = SAMPLES.map((s, i) => `
+    <div class="sample-card">
+      <div class="sample-tag">${s.tag}</div>
+      <div class="sample-name">${s.name}</div>
+      <div class="sample-detail">From: ${s.from}</div>
+      <div class="sample-detail">Subj: ${s.subject}</div>
+      <button class="sample-btn" onclick="loadSample(${i})">LOAD & ANALYZE →</button>
+    </div>`).join('');
+}
+
+function loadSample(i) {
+  const s = SAMPLES[i];
+  document.getElementById('f-from').value    = s.from;
+  document.getElementById('f-to').value      = s.to;
+  document.getElementById('f-subject').value = s.subject;
+  document.getElementById('f-body').value    = s.body;
+  document.getElementById('f-headers').value = '';
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-analyze').classList.add('active');
+  document.querySelector('.nav-btn').classList.add('active');
+  runAnalysis();
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+
+function clearForm() {
+  ['f-from','f-to','f-subject','f-body','f-headers'].forEach(id => document.getElementById(id).value = '');
+}
+
+function copyText(text) {
+  navigator.clipboard && navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED!';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 1500);
+  });
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+renderSamples();
+</script>
+</body>
+</html>
